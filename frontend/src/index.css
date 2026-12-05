@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply bg-base text-ink font-sans antialiased;
+}
+
+::selection {
+  @apply bg-brand/30;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #0B0E14; }
+::-webkit-scrollbar-thumb { background: #232A38; border-radius: 6px; }
+::-webkit-scrollbar-thumb:hover { background: #2E3646; }
