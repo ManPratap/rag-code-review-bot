@@ -1,0 +1,17 @@
+[
+  {
+    "repo": "owner/example-repo",
+    "pr_number": 101,
+    "human_comments": [
+      { "file": "src/payment.js", "line": 44, "issue": "SQL injection risk from unescaped input" },
+      { "file": "src/payment.js", "line": 78, "issue": "Missing null check before accessing user.email" }
+    ]
+  },
+  {
+    "repo": "owner/example-repo",
+    "pr_number": 108,
+    "human_comments": [
+      { "file": "src/cache.js", "line": 12, "issue": "Event listener never removed, memory leak" }
+    ]
+  }
+]
