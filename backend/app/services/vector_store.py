@@ -49,7 +49,7 @@ def index_repository(repo_full_name: str, local_path: str) -> int:
     chunks whose code is gone are deleted instead of being retrieved forever."""
     collection = _collection("code_chunks", repo_full_name)
 
-    ids, documents, metadatas = [], [], []
+    ids, documents, metadatas, seen = [], [], [], set()
     for abs_path in walk_source_files(local_path):
         rel_path = os.path.relpath(abs_path, local_path)
         try:
@@ -62,7 +62,11 @@ def index_repository(repo_full_name: str, local_path: str) -> int:
             if not chunk.content.strip():
                 continue
             digest = hashlib.sha1(chunk.content.encode()).hexdigest()[:12]
-            ids.append(f"{rel_path}::{chunk.start_line}::{digest}")
+            chunk_id = f"{rel_path}::{chunk.start_line}::{digest}"
+            if chunk_id in seen:  # minified files repeat the same function on one line
+                continue
+            seen.add(chunk_id)
+            ids.append(chunk_id)
             documents.append(chunk.content)
             metadatas.append({
                 "file_path": chunk.file_path,

@@ -29,3 +29,8 @@ def test_retrieval_uses_code_and_style_guide(embedder, tmp_path):
     assert found.similar_code[0]["metadata"]["file_path"] == "pay.py"
     assert "validate amount" in found.style_rules[0]["text"]
     assert found.past_comments == []
+
+
+def test_minified_file_with_repeated_functions_can_be_indexed(embedder, tmp_path):
+    (tmp_path / "lib.min.js").write_text("function a(){return 1}function a(){return 1}function b(){return 2}")
+    assert index_repository("me/minified", str(tmp_path)) == 2
