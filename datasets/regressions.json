@@ -1,0 +1,799 @@
+[
+  {
+    "id": "pytest-661682c25a",
+    "repo": "pytest-dev/pytest",
+    "pr_number": 13575,
+    "culprit": {
+      "sha": "661682c25a9ff844a66ebd9b95d9925b8c4b65c8",
+      "subject": "Handle --version eagerly to avoid loading the entire infrastructure (#13575)",
+      "date": "2025-10-11"
+    },
+    "fix": {
+      "sha": "d72943a57266ef368fb3498a3fd136cbf1c7aee6",
+      "subject": "Fix `-V` to show version information (#14382)",
+      "date": "2026-04-21"
+    },
+    "files": [
+      "src/_pytest/config/__init__.py",
+      "src/_pytest/helpconfig.py"
+    ],
+    "bug_lines": [
+      [
+        "src/_pytest/config/__init__.py",
+        152
+      ],
+      [
+        "src/_pytest/config/__init__.py",
+        154
+      ]
+    ]
+  },
+  {
+    "id": "pytest-9a444d1136",
+    "repo": "pytest-dev/pytest",
+    "pr_number": 12716,
+    "culprit": {
+      "sha": "9a444d113658be6ccb8dc9f57ed118a1ef17c94c",
+      "subject": "Fix assertion rewriting with importlib mode (#12716)",
+      "date": "2024-08-30"
+    },
+    "fix": {
+      "sha": "28e1e25a6782513db8a2963bd5ed5a9d66682f86",
+      "subject": "Fix `ImportError` crash when using `--import-mode=importlib` (#13053)",
+      "date": "2024-12-12"
+    },
+    "files": [
+      "src/_pytest/assertion/rewrite.py",
+      "src/_pytest/pathlib.py"
+    ],
+    "bug_lines": [
+      [
+        "src/_pytest/pathlib.py",
+        624
+      ],
+      [
+        "src/_pytest/pathlib.py",
+        625
+      ],
+      [
+        "src/_pytest/pathlib.py",
+        626
+      ]
+    ]
+  },
+  {
+    "id": "mypy-55c4067a22",
+    "repo": "python/mypy",
+    "pr_number": 19118,
+    "culprit": {
+      "sha": "55c4067a22e69b8c5e386f80821fa6d969b126a3",
+      "subject": "Avoid false `unreachable`, `redundant-expr`, and `redundant-casts` warnings in loops more robustly and efficiently, and avoid multiple `revealed type` notes for the same line. (#19118)",
+      "date": "2025-06-06"
+    },
+    "fix": {
+      "sha": "1fde1438f6c47963ecd6e10a8c410ac41ba05103",
+      "subject": "Combine the revealed types of multiple iteration steps in a more robust manner. (#19324)",
+      "date": "2025-07-07"
+    },
+    "files": [
+      "mypy/checker.py",
+      "mypy/errors.py"
+    ],
+    "bug_lines": [
+      [
+        "mypy/errors.py",
+        232
+      ],
+      [
+        "mypy/errors.py",
+        265
+      ],
+      [
+        "mypy/errors.py",
+        266
+      ],
+      [
+        "mypy/errors.py",
+        267
+      ],
+      [
+        "mypy/errors.py",
+        268
+      ],
+      [
+        "mypy/errors.py",
+        270
+      ],
+      [
+        "mypy/errors.py",
+        272
+      ],
+      [
+        "mypy/errors.py",
+        273
+      ]
+    ]
+  },
+  {
+    "id": "mypy-aa7733a1e2",
+    "repo": "python/mypy",
+    "pr_number": 17866,
+    "culprit": {
+      "sha": "aa7733a1e2dd5fc6014da839b3151b04f9533707",
+      "subject": "Don't use equality to narrow when value is IntEnum/StrEnum (#17866)",
+      "date": "2024-10-02"
+    },
+    "fix": {
+      "sha": "9330193cded6a872a6f8202ee197a5a378e17673",
+      "subject": "Fix narrowing of IntEnum and StrEnum types (#17874)",
+      "date": "2024-10-04"
+    },
+    "files": [
+      "mypy/typeops.py"
+    ],
+    "bug_lines": [
+      [
+        "mypy/typeops.py",
+        1025
+      ],
+      [
+        "mypy/typeops.py",
+        1026
+      ],
+      [
+        "mypy/typeops.py",
+        1027
+      ],
+      [
+        "mypy/typeops.py",
+        1028
+      ],
+      [
+        "mypy/typeops.py",
+        1029
+      ],
+      [
+        "mypy/typeops.py",
+        1030
+      ],
+      [
+        "mypy/typeops.py",
+        1031
+      ],
+      [
+        "mypy/typeops.py",
+        1032
+      ]
+    ]
+  },
+  {
+    "id": "django-1a9fba7a6c",
+    "repo": "django/django",
+    "pr_number": null,
+    "culprit": {
+      "sha": "1a9fba7a6c2a0acead19bbb45c25ceb0fdcca7c8",
+      "subject": "Fixed #23424 -- Corrected tokenization of verbatim blocks.",
+      "date": "2026-10-13"
+    },
+    "fix": {
+      "sha": "45fe4636d8d147b87040170a6cee4ab036ed2324",
+      "subject": "Fixed #37450 -- Fixed parsing of comment and verbatim tags without spaces.",
+      "date": "2026-10-26"
+    },
+    "files": [
+      "django/template/base.py"
+    ],
+    "bug_lines": [
+      [
+        "django/template/base.py",
+        409
+      ],
+      [
+        "django/template/base.py",
+        412
+      ],
+      [
+        "django/template/base.py",
+        416
+      ]
+    ]
+  },
+  {
+    "id": "django-2f7f30c320",
+    "repo": "django/django",
+    "pr_number": null,
+    "culprit": {
+      "sha": "2f7f30c320b6517d31fb8852db1875ad3a6a774f",
+      "subject": "Fixed #36496 -- Ensured the parent path to a sqlite file exists.",
+      "date": "2026-09-29"
+    },
+    "fix": {
+      "sha": "53155300b4967a7adff142b73b32add8ade44563",
+      "subject": "Fixed #37521, Refs #36496 -- Prevented the SQLite backend from creating directories for URI database names.",
+      "date": "2026-12-10"
+    },
+    "files": [
+      "django/db/backends/sqlite3/base.py"
+    ],
+    "bug_lines": [
+      [
+        "django/db/backends/sqlite3/base.py",
+        206
+      ],
+      [
+        "django/db/backends/sqlite3/base.py",
+        208
+      ]
+    ]
+  },
+  {
+    "id": "django-bdbda29c3e",
+    "repo": "django/django",
+    "pr_number": null,
+    "culprit": {
+      "sha": "bdbda29c3e126754c3ae04ceb5c5d35d49aae01c",
+      "subject": "Fixed #29303 -- Avoided mutating original view in non_atomic_requests().",
+      "date": "2026-07-13"
+    },
+    "fix": {
+      "sha": "93d7e82b6a67aa56a2d9dababfefb8bda543786e",
+      "subject": "Fixed #37382, Refs #29303 -- Made @non_atomic_requests recognize async views.",
+      "date": "2026-10-09"
+    },
+    "files": [
+      "django/db/transaction.py"
+    ],
+    "bug_lines": [
+      [
+        "django/db/transaction.py",
+        345
+      ],
+      [
+        "django/db/transaction.py",
+        346
+      ],
+      [
+        "django/db/transaction.py",
+        347
+      ]
+    ]
+  },
+  {
+    "id": "django-cd385e6b8c",
+    "repo": "django/django",
+    "pr_number": null,
+    "culprit": {
+      "sha": "cd385e6b8c16b51f68c1f220ff09a4cfd679af0c",
+      "subject": "Fixed #31317 -- Avoided crash in CreateModel with unique_together and AlterUniqueTogether.",
+      "date": "2026-06-15"
+    },
+    "fix": {
+      "sha": "f608b2407eb85b6874ba1b80c7fd4967bfef8164",
+      "subject": "Fixed #37519, Refs #31317 -- Preserved unrelated deferred SQL when removing unique_together.",
+      "date": "2026-12-11"
+    },
+    "files": [
+      "django/db/backends/base/schema.py"
+    ],
+    "bug_lines": [
+      [
+        "django/db/backends/base/schema.py",
+        678
+      ],
+      [
+        "django/db/backends/base/schema.py",
+        679
+      ]
+    ]
+  },
+  {
+    "id": "django-57c8c8b107",
+    "repo": "django/django",
+    "pr_number": null,
+    "culprit": {
+      "sha": "57c8c8b107248a3358dd26276ac497c577454011",
+      "subject": "Fixed #36984 -- Made inline formset error messages respect delete_confirmation_max_display.",
+      "date": "2026-06-05"
+    },
+    "fix": {
+      "sha": "7d94ee295df9b2503135158a7f2b55fb686785fc",
+      "subject": "Fixed #37386 -- Observed delete_confirmation_max_display=0 for inlines.",
+      "date": "2026-10-05"
+    },
+    "files": [
+      "django/contrib/admin/checks.py",
+      "django/contrib/admin/options.py"
+    ],
+    "bug_lines": [
+      [
+        "django/contrib/admin/options.py",
+        2761
+      ],
+      [
+        "django/contrib/admin/options.py",
+        2762
+      ],
+      [
+        "django/contrib/admin/options.py",
+        2763
+      ],
+      [
+        "django/contrib/admin/options.py",
+        2799
+      ]
+    ]
+  },
+  {
+    "id": "django-0c634de4e6",
+    "repo": "django/django",
+    "pr_number": null,
+    "culprit": {
+      "sha": "0c634de4e6950ec6fb83ab420b4af9c645b28acd",
+      "subject": "Refs #36593 -- Made ModelAdmin.list_select_related = False more efficient.",
+      "date": "2026-05-11"
+    },
+    "fix": {
+      "sha": "8afdd2bda1063a737bca7e3ecfa41bbbaf03c161",
+      "subject": "Fixed #37536, Refs #36593 -- Skipped deferred foreign keys in automatic admin changelist joins.",
+      "date": "2026-11-26"
+    },
+    "files": [
+      "django/contrib/admin/views/main.py"
+    ],
+    "bug_lines": [
+      [
+        "django/contrib/admin/views/main.py",
+        532
+      ]
+    ]
+  },
+  {
+    "id": "django-5d911f2d2f",
+    "repo": "django/django",
+    "pr_number": null,
+    "culprit": {
+      "sha": "5d911f2d2fecc703be91b2b9b28acc59d34b35f3",
+      "subject": "Fixed #35738 -- Deprecated double-dot variable lookups.",
+      "date": "2026-04-28"
+    },
+    "fix": {
+      "sha": "b5388a3a80cafcce2e34196d8e81cf5b48eb33bb",
+      "subject": "Fixed #37257, Refs #35738 -- Prevented double-dot deprecation warnings for template literals.",
+      "date": "2026-08-10"
+    },
+    "files": [
+      "django/template/base.py"
+    ],
+    "bug_lines": [
+      [
+        "django/template/base.py",
+        558
+      ]
+    ]
+  },
+  {
+    "id": "django-84db026228",
+    "repo": "django/django",
+    "pr_number": null,
+    "culprit": {
+      "sha": "84db026228413dda4cd195464554d51c0b208e32",
+      "subject": "Fixed #15759 -- Excluded fields by per-object permissions for ModelAdmin.list_editable.",
+      "date": "2026-04-22"
+    },
+    "fix": {
+      "sha": "5b3cfce51770f46c6dc100e9be7f199a37176762",
+      "subject": "Refs #15759 -- Fixed ModelAdmin.list_editable form submission for non-editable instances.",
+      "date": "2026-04-28"
+    },
+    "files": [
+      "django/contrib/admin/options.py"
+    ],
+    "bug_lines": [
+      [
+        "django/contrib/admin/options.py",
+        2025
+      ],
+      [
+        "django/contrib/admin/options.py",
+        2031
+      ]
+    ]
+  },
+  {
+    "id": "django-7142667340",
+    "repo": "django/django",
+    "pr_number": null,
+    "culprit": {
+      "sha": "7142667340f78403cbbcaa8f33703c494282b7b7",
+      "subject": "Replaced yaml serializer workaround to preserve dict order with PyYAML's sort_keys=False.",
+      "date": "2026-04-19"
+    },
+    "fix": {
+      "sha": "a269574f1bcf4716502b9ba8c3492abf15dc93eb",
+      "subject": "Fixed #37405 -- Fixed crash if sort_keys option is used with YAML serializer.",
+      "date": "2026-10-06"
+    },
+    "files": [
+      "django/core/serializers/pyyaml.py"
+    ],
+    "bug_lines": [
+      [
+        "django/core/serializers/pyyaml.py",
+        59
+      ],
+      [
+        "django/core/serializers/pyyaml.py",
+        63
+      ]
+    ]
+  },
+  {
+    "id": "django-856c915326",
+    "repo": "django/django",
+    "pr_number": null,
+    "culprit": {
+      "sha": "856c915326768962806705ca7733e4abbb8f794f",
+      "subject": "Fixed #37004 -- Used QuerySet.totally_ordered in BaseModelFormSet.get_queryset() for stable ordering.",
+      "date": "2026-04-01"
+    },
+    "fix": {
+      "sha": "f0e7bd90884b5da0a7418f3c78d1fd309c905014",
+      "subject": "Fixed #37531, Refs #37004 -- Preserved ordering of sliced querysets in model formsets.",
+      "date": "2026-11-26"
+    },
+    "files": [
+      "django/forms/models.py"
+    ],
+    "bug_lines": [
+      [
+        "django/forms/models.py",
+        779
+      ]
+    ]
+  },
+  {
+    "id": "django-4b2b4bf0ac",
+    "repo": "django/django",
+    "pr_number": null,
+    "culprit": {
+      "sha": "4b2b4bf0ac2707dc9c4d51cabfa72168eaea95fe",
+      "subject": "Fixed #36926 -- Made admin use boolean icons for related BooleanFields in list_display.",
+      "date": "2026-03-18"
+    },
+    "fix": {
+      "sha": "92470ad3742524902b29769d2c822dbe791630db",
+      "subject": "Fixed #37230 -- Fixed a crash for second-degree relations in ModelAdmin.list_display.",
+      "date": "2026-07-28"
+    },
+    "files": [
+      "django/contrib/admin/utils.py"
+    ],
+    "bug_lines": [
+      [
+        "django/contrib/admin/utils.py",
+        316
+      ],
+      [
+        "django/contrib/admin/utils.py",
+        317
+      ],
+      [
+        "django/contrib/admin/utils.py",
+        318
+      ]
+    ]
+  },
+  {
+    "id": "django-4cecf30395",
+    "repo": "django/django",
+    "pr_number": null,
+    "culprit": {
+      "sha": "4cecf3039586ea738afafb9a28c946bff42c37c1",
+      "subject": "Fixed #36865 -- Removed casting from exact lookups in admin searches.",
+      "date": "2026-01-30"
+    },
+    "fix": {
+      "sha": "fe81969e83d03b61e587a28ddebb92b9fca2b441",
+      "subject": "Fixed #37263 -- Fixed changelist __exact search crashes and over-matching.",
+      "date": "2026-08-31"
+    },
+    "files": [
+      "django/contrib/admin/options.py"
+    ],
+    "bug_lines": [
+      [
+        "django/contrib/admin/options.py",
+        1189
+      ],
+      [
+        "django/contrib/admin/options.py",
+        1195
+      ],
+      [
+        "django/contrib/admin/options.py",
+        1196
+      ],
+      [
+        "django/contrib/admin/options.py",
+        1197
+      ],
+      [
+        "django/contrib/admin/options.py",
+        1199
+      ],
+      [
+        "django/contrib/admin/options.py",
+        1200
+      ],
+      [
+        "django/contrib/admin/options.py",
+        1201
+      ]
+    ]
+  },
+  {
+    "id": "django-2ce5cb0f7a",
+    "repo": "django/django",
+    "pr_number": null,
+    "culprit": {
+      "sha": "2ce5cb0f7a4618dfdc5f5c10e53e2e9b9543d298",
+      "subject": "Fixed #26434 -- Removed faulty clearing of ordering field when missing from explicit grouping.",
+      "date": "2025-12-15"
+    },
+    "fix": {
+      "sha": "a284a49153f005f2a7af087025e5112ba06cbd5f",
+      "subject": "Fixed #37047 -- Fixed crash in Query.orderby_issubset_groupby for descending and random order_by strings.",
+      "date": "2026-04-19"
+    },
+    "files": [
+      "django/db/models/sql/query.py"
+    ],
+    "bug_lines": [
+      [
+        "django/db/models/sql/query.py",
+        2359
+      ],
+      [
+        "django/db/models/sql/query.py",
+        2360
+      ],
+      [
+        "django/db/models/sql/query.py",
+        2361
+      ],
+      [
+        "django/db/models/sql/query.py",
+        2362
+      ],
+      [
+        "django/db/models/sql/query.py",
+        2363
+      ],
+      [
+        "django/db/models/sql/query.py",
+        2364
+      ],
+      [
+        "django/db/models/sql/query.py",
+        2365
+      ],
+      [
+        "django/db/models/sql/query.py",
+        2366
+      ]
+    ]
+  },
+  {
+    "id": "django-9b8e4c6d7d",
+    "repo": "django/django",
+    "pr_number": null,
+    "culprit": {
+      "sha": "9b8e4c6d7d47f7b2e96817ba334e9fd53c10a0df",
+      "subject": "Refs #36689 -- Serialized JSONIn rhs parameters wrapped in Value expressions.",
+      "date": "2025-12-10"
+    },
+    "fix": {
+      "sha": "1b4d021b6525bff6439b9d3b8d5388a1a1906ecd",
+      "subject": "Fixed #37403 -- Fixed JSONField __in crash on SQLite with Value(None) expressions.",
+      "date": "2026-10-08"
+    },
+    "files": [
+      "django/db/models/fields/json.py"
+    ],
+    "bug_lines": [
+      [
+        "django/db/models/fields/json.py",
+        432
+      ],
+      [
+        "django/db/models/fields/json.py",
+        433
+      ],
+      [
+        "django/db/models/fields/json.py",
+        436
+      ]
+    ]
+  },
+  {
+    "id": "django-7b54ddd5e6",
+    "repo": "django/django",
+    "pr_number": null,
+    "culprit": {
+      "sha": "7b54ddd5e64c96c641b70bb5f0e958a9e2035fb2",
+      "subject": "Refs #36025 -- Made get_prep_lookup() pass output_field when wrapping direct values in Value.",
+      "date": "2025-12-10"
+    },
+    "fix": {
+      "sha": "0751d5fed159fd9ff7edba522ece13c8c9d2a0d0",
+      "subject": "Fixed #37311 -- Prevented consumption of rhs iterators in annotation lookups.",
+      "date": "2026-09-02"
+    },
+    "files": [
+      "django/db/models/lookups.py"
+    ],
+    "bug_lines": [
+      [
+        "django/db/models/lookups.py",
+        290
+      ],
+      [
+        "django/db/models/lookups.py",
+        300
+      ]
+    ]
+  },
+  {
+    "id": "django-0eec2a163a",
+    "repo": "django/django",
+    "pr_number": null,
+    "culprit": {
+      "sha": "0eec2a163a4b2ea4e82c53ae1d7b71bf43ac911d",
+      "subject": "Fixed #36724 -- Removed invalid \"for\" attribute on <legend> tags.",
+      "date": "2025-11-13"
+    },
+    "fix": {
+      "sha": "817df1c4d6d38f416460d7d9354d7deab9d35139",
+      "subject": "Fixed #37463 -- Fixed attrs mutation in legend_tag().",
+      "date": "2026-10-29"
+    },
+    "files": [
+      "django/forms/boundfield.py"
+    ],
+    "bug_lines": [
+      [
+        "django/forms/boundfield.py",
+        195
+      ]
+    ]
+  },
+  {
+    "id": "django-1820d35b17",
+    "repo": "django/django",
+    "pr_number": null,
+    "culprit": {
+      "sha": "1820d35b17f0a95f4ce888971b9ca0c7a3697c83",
+      "subject": "Fixed #36605 -- Added support for QuerySet.in_bulk() after .values() or .values_list().",
+      "date": "2025-09-25"
+    },
+    "fix": {
+      "sha": "f14e293cd7444e064b9c9ba471fd5aa7e6132ea6",
+      "subject": "Fixed #37312, Refs #36605 -- Fixed annotation preservation and key selection in in_bulk().",
+      "date": "2026-09-02"
+    },
+    "files": [
+      "django/db/models/query.py"
+    ],
+    "bug_lines": [
+      [
+        "django/db/models/query.py",
+        1190
+      ],
+      [
+        "django/db/models/query.py",
+        1191
+      ],
+      [
+        "django/db/models/query.py",
+        1197
+      ],
+      [
+        "django/db/models/query.py",
+        1210
+      ],
+      [
+        "django/db/models/query.py",
+        1212
+      ],
+      [
+        "django/db/models/query.py",
+        1219
+      ],
+      [
+        "django/db/models/query.py",
+        1229
+      ]
+    ]
+  },
+  {
+    "id": "django-94680437a4",
+    "repo": "django/django",
+    "pr_number": null,
+    "culprit": {
+      "sha": "94680437a45a71c70ca8bd2e68b72aa1e2eff337",
+      "subject": "Fixed #27222 -- Refreshed model field values assigned expressions on save().",
+      "date": "2025-09-14"
+    },
+    "fix": {
+      "sha": "fe189dc43ab3eddbbceefb6834893b73ca60d5ed",
+      "subject": "Fixed #36847 -- Ensured auto_now_add fields are set on pre_save().",
+      "date": "2026-01-29"
+    },
+    "files": [
+      "django/db/models/base.py"
+    ],
+    "bug_lines": [
+      [
+        "django/db/models/base.py",
+        1153
+      ]
+    ]
+  },
+  {
+    "id": "django-a9fe98d5bd",
+    "repo": "django/django",
+    "pr_number": null,
+    "culprit": {
+      "sha": "a9fe98d5bd4212d069afe8316101984aadecfbb2",
+      "subject": "Fixed #35533 -- Prevented urlize creating broken links given a markdown link input.",
+      "date": "2025-08-28"
+    },
+    "fix": {
+      "sha": "125b63ca745bace1e098ed3c7362d59136f68a8b",
+      "subject": "Fixed #36710 -- Fixed a regression in urlize for multipart domain names.",
+      "date": "2025-11-05"
+    },
+    "files": [
+      "django/utils/html.py"
+    ],
+    "bug_lines": [
+      [
+        "django/utils/html.py",
+        299
+      ],
+      [
+        "django/utils/html.py",
+        300
+      ]
+    ]
+  },
+  {
+    "id": "django-f02b49d2f3",
+    "repo": "django/django",
+    "pr_number": null,
+    "culprit": {
+      "sha": "f02b49d2f3bf84f5225de920ca510149f1f9f1da",
+      "subject": "Fixed #27489 -- Renamed permissions upon model renaming in migrations.",
+      "date": "2025-08-19"
+    },
+    "fix": {
+      "sha": "6e89271a8507fe272d11814975500a1b40303a04",
+      "subject": "Refs #27489 -- Made RenamePermission() operation respect database.",
+      "date": "2025-09-15"
+    },
+    "files": [
+      "django/contrib/auth/apps.py",
+      "django/contrib/auth/management/__init__.py"
+    ],
+    "bug_lines": [
+      [
+        "django/contrib/auth/management/__init__.py",
+        129
+      ],
+      [
+        "django/contrib/auth/management/__init__.py",
+        132
+      ]
+    ]
+  }
+]

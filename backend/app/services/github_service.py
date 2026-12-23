@@ -91,7 +91,7 @@ def fetch_past_review_comments(full_name: str, limit_prs: int = 30) -> list[dict
     repo = _client().get_repo(full_name)
     out = []
     closed_prs = repo.get_pulls(state="closed", sort="updated", direction="desc")
-    for pr in list(closed_prs)[:limit_prs]:
+    for pr in closed_prs[:limit_prs]:  # slice lazily: list() would download every closed PR
         for c in pr.get_review_comments():
             out.append({
                 "id": f"pr{pr.number}-comment{c.id}",

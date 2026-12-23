@@ -2,14 +2,15 @@
 
 An AI reviewer for GitHub pull requests. It indexes a repository, retrieves the code, past review comments and style rules most relevant to each changed file, and asks an LLM for grounded, structured review comments — which it can post straight back onto the PR.
 
-**Stack:** Python · FastAPI · ChromaDB · tree-sitter · BGE embeddings · Groq (Llama 3.3) · SQLite · React + Vite + Tailwind · Node/Express · Octokit · Docker
+**Stack:** Python · FastAPI · ChromaDB · tree-sitter · BGE embeddings · Groq (gpt-oss-120b) · SQLite · React + Vite + Tailwind · Node/Express · Octokit · Docker
 
 **Highlights**
 - Code is split into syntax-aware chunks with tree-sitter, embedded with `bge-small-en-v1.5`, and stored in three Chroma collections per repo: code, past review history, and style guide
 - The LLM must return structured JSON tied to specific lines, and is told not to invent nitpicks — a clean PR should get zero comments
 - A thin Node service handles GitHub webhooks (HMAC verification, fast ack for GitHub's 10-second timeout) and posts line comments; the Python backend does all the AI work behind one REST API that the dashboard also uses
 - React dashboard to index repos, analyse PRs and browse past reviews
-- An evaluation harness scores the bot against human review comments (precision, recall, noise rate)
+- An evaluation on 24 real changes to Django, pytest and mypy that were merged with a bug in them ([how it works](#5-does-it-find-real-bugs); not scored yet)
+- Tests run without network access or API keys
 
 The system is split into three services:
 
@@ -18,7 +19,7 @@ code-review-pr/
 ├── backend/       FastAPI — RAG pipeline (chunking, embeddings, retrieval, LLM)
 ├── frontend/       React dashboard — Dashboard / Knowledgebase / Reviews / Settings
 ├── github-bot/       Node/Express — receives GitHub webhooks, posts PR comments
-├── datasets/       Example eval dataset for scoring the bot's accuracy
+├── datasets/       24 real bug-introducing changes used to score the bot
 ├── docs/            Architecture doc
 └── docker-compose.yml
 ```
@@ -144,22 +145,78 @@ instructed not to invent nitpicks.
 
 ---
 
-## 5. Measure accuracy with the eval harness
+## 5. Does it find real bugs?
 
-1. Pick an indexed repo. Find **20-30 real merged PRs** that had
-   substantive review comments.
-2. For each, note what a human reviewer flagged: file, line, one-line
-   description. Save in the format shown in
-   `datasets/eval_set.example.json`, as `datasets/eval_set.json`.
-3. Run:
+**Scores: not run yet.** The dataset and the scoring are ready, and the
+numbers will go here once the bot has been run on all 24 changes.
+
+### The dataset
+
+`datasets/regressions.json` holds 24 real changes (20 from Django, 2 from
+pytest, 2 from mypy). Each one was reviewed by people, merged, and later named
+by a maintainer as the cause of a bug, for example "Regression in 9a444d1136".
+The later fix tells us which lines were wrong, so nobody on this project
+decides what counts as a bug.
+
+`scripts/build_regression_set.py` finds these in git history. It keeps changes
+from July 2024 onwards that touch at most 2 source files and 150 lines, and
+takes the newest 20 per repository. No case was added or removed by hand.
+
+### The scoring
+
+The bot reviews each change with the repository indexed as it was just before
+that change, so it can't see the fix. There are three runs per change:
+
+| Run | Question it answers |
+|---|---|
+| `buggy` | Does the bot find the bug? |
+| `buggy-no-context` | Does it do as well without retrieval? If so, the RAG part isn't helping. |
+| `fixed` | How much does it comment on the later fix? |
+
+A comment within 3 lines of the bug is counted as *near* it. On a short diff
+that can happen by luck, so the report prints how often random comments would
+manage it. A bug counts as *found* only after a person reads the comment and
+confirms that it describes the same problem.
+
+### Limits
+
+- 24 cases is a small set, so the report prints a 95% range with every rate.
+- 20 of the 24 come from Django, so this says little about other codebases, and
+  nothing about JavaScript (every case is Python).
+- These bugs got past human reviewers, so they are harder than average.
+- A comment away from the known bug may still be right. The report gives the
+  number of comments per change but doesn't call the rest wrong.
+- Past review comments are left out of the index here, because they could
+  include discussion written after the change.
+
+### Run it
+
+```bash
+mkdir -p ~/src && cd ~/src
+git clone https://github.com/django/django
+git clone https://github.com/pytest-dev/pytest
+git clone https://github.com/python/mypy
+
+cd path/to/this/repo/backend
+python scripts/eval_harness.py run --clones ~/src --results ../datasets/results.json
+```
+
+This makes 83 LLM calls. It saves after each change and picks up where it left
+off, so if Groq's daily limit stops it, run the same command again later. Then
+open `results.json`, add `"same_bug": true` or `false` to each comment near a
+bug, and print the scores:
+
+```bash
+python scripts/eval_harness.py report --results ../datasets/results.json
+```
+
+### Tests
 
 ```bash
 cd backend
-python scripts/eval_harness.py --dataset ../datasets/eval_set.json
+pip install -r requirements-dev.txt
+python -m pytest
 ```
-
-Prints precision, recall, noise rate. This step takes longer than the
-coding did — budget a real day for labeling.
 
 ---
 
@@ -199,6 +256,9 @@ a real deployment).
 ## Troubleshooting
 
 - **`GITHUB_TOKEN not set`** — you skipped the `.env` setup in step 1.
+- **Every review fails with a 404 from Groq** — the model was retired. Set
+  `LLM_MODEL` in `backend/.env` to a current one from
+  [Groq's list](https://console.groq.com/docs/deprecations).
 - **Chroma errors on first run** — delete `backend/vectorstore/` and
   re-index; it's a safe-to-wipe cache.
 - **CORS errors in the browser console** — confirm the backend is on

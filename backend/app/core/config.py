@@ -21,7 +21,7 @@ class Settings(BaseSettings):
 
     # --- LLM (Groq — OpenAI-compatible API, just a different key + base URL) ---
     groq_api_key: str = ""
-    llm_model: str = "llama-3.3-70b-versatile"
+    llm_model: str = "openai/gpt-oss-120b"
     groq_base_url: str = "https://api.groq.com/openai/v1"
 
     # --- Embeddings / vector store ---
