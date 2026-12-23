@@ -91,7 +91,12 @@ export default function Dashboard() {
           <h2 className="text-xs font-mono text-muted uppercase tracking-wider">
             PR #{result.pr_number} — {result.issues_found} issue{result.issues_found !== 1 ? 's' : ''} across {result.files_changed} file{result.files_changed !== 1 ? 's' : ''}
           </h2>
-          {result.issues.length === 0 ? (
+          {result.failed_files.length > 0 && (
+            <p className="text-high text-sm font-mono">
+              Not reviewed, the model's reply was unreadable: {result.failed_files.join(', ')}
+            </p>
+          )}
+          {result.issues.length === 0 && result.failed_files.length > 0 ? null : result.issues.length === 0 ? (
             <p className="text-muted text-sm font-mono">No issues found — diff looks clean.</p>
           ) : (
             <div className="flex flex-col gap-3">

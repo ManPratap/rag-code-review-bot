@@ -13,7 +13,10 @@ different noise profiles, and blending them into one similarity search
 just makes the top-k noisier.
 """
 
+import hashlib
 import os
+from functools import lru_cache
+
 import chromadb
 from chromadb.utils import embedding_functions
 
@@ -23,21 +26,30 @@ from app.services.code_analyser import chunk_file
 
 os.makedirs(settings.chroma_persist_dir, exist_ok=True)
 _client = chromadb.PersistentClient(path=settings.chroma_persist_dir)
-_embed_fn = embedding_functions.SentenceTransformerEmbeddingFunction(model_name=settings.embedding_model)
+
+
+@lru_cache(maxsize=1)
+def _embed_fn():
+    """Loaded on first use, so importing this module (in tests, say) doesn't
+    download the embedding model."""
+    return embedding_functions.SentenceTransformerEmbeddingFunction(model_name=settings.embedding_model)
 
 
 def _collection(name: str, repo_full_name: str):
     safe_repo = repo_full_name.replace("/", "__")
     return _client.get_or_create_collection(
         name=f"{name}__{safe_repo}",
-        embedding_function=_embed_fn,
+        embedding_function=_embed_fn(),
     )
 
 
 def index_repository(repo_full_name: str, local_path: str) -> int:
+    """Makes the collection match the files at local_path. Chunk ids include a
+    hash of the content, so a re-index only embeds chunks that changed, and
+    chunks whose code is gone are deleted instead of being retrieved forever."""
     collection = _collection("code_chunks", repo_full_name)
 
-    ids, documents, metadatas = [], [], []
+    ids, documents, metadatas, seen = [], [], [], set()
     for abs_path in walk_source_files(local_path):
         rel_path = os.path.relpath(abs_path, local_path)
         try:
@@ -46,10 +58,15 @@ def index_repository(repo_full_name: str, local_path: str) -> int:
         except OSError:
             continue
 
-        for i, chunk in enumerate(chunk_file(rel_path, source_bytes)):
+        for chunk in chunk_file(rel_path, source_bytes):
             if not chunk.content.strip():
                 continue
-            ids.append(f"{rel_path}::{i}::{chunk.start_line}")
+            digest = hashlib.sha1(chunk.content.encode()).hexdigest()[:12]
+            chunk_id = f"{rel_path}::{chunk.start_line}::{digest}"
+            if chunk_id in seen:  # minified files repeat the same function on one line
+                continue
+            seen.add(chunk_id)
+            ids.append(chunk_id)
             documents.append(chunk.content)
             metadatas.append({
                 "file_path": chunk.file_path,
@@ -59,14 +76,21 @@ def index_repository(repo_full_name: str, local_path: str) -> int:
                 "chunk_type": chunk.chunk_type,
             })
 
-    if ids:
-        BATCH = 100
-        for i in range(0, len(ids), BATCH):
-            collection.upsert(
-                ids=ids[i:i + BATCH],
-                documents=documents[i:i + BATCH],
-                metadatas=metadatas[i:i + BATCH],
-            )
+    BATCH = 100
+    already_indexed = set(collection.get(include=[])["ids"])
+
+    stale = sorted(already_indexed - set(ids))
+    for i in range(0, len(stale), BATCH):
+        collection.delete(ids=stale[i:i + BATCH])
+
+    new = [i for i, chunk_id in enumerate(ids) if chunk_id not in already_indexed]
+    for start in range(0, len(new), BATCH):
+        batch = new[start:start + BATCH]
+        collection.upsert(
+            ids=[ids[i] for i in batch],
+            documents=[documents[i] for i in batch],
+            metadatas=[metadatas[i] for i in batch],
+        )
 
     return len(ids)
 
@@ -92,6 +116,19 @@ def index_style_guide(repo_full_name: str, text: str, source_name: str = "CONTRI
         documents=paragraphs,
         metadatas=[{"source": source_name} for _ in paragraphs],
     )
+
+
+def index_style_guide_files(repo_full_name: str, local_path: str) -> int:
+    """Indexes the contributing guide if the repo has one."""
+    indexed = 0
+    for folder in ("", ".github", "docs"):
+        for name in ("CONTRIBUTING.md", "CONTRIBUTING.rst"):
+            path = os.path.join(local_path, folder, name)
+            if os.path.isfile(path):
+                with open(path, encoding="utf-8", errors="ignore") as f:
+                    index_style_guide(repo_full_name, f.read(), os.path.join(folder, name))
+                indexed += 1
+    return indexed
 
 
 def get_collections(repo_full_name: str):

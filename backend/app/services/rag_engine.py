@@ -4,11 +4,12 @@ context from vector_store.py, then call the LLM to produce structured,
 grounded review comments.
 
 The prompt forces every issue to cite either a diff line or a retrieved
-reference chunk — no reference, no comment. This is what the eval
-harness (scripts/eval_harness.py) checks against real historical PRs.
+reference chunk — no reference, no comment. scripts/eval_harness.py
+measures how well this works on real changes that shipped a bug.
 """
 
 import json
+import re
 from dataclasses import dataclass
 
 from openai import OpenAI
@@ -18,7 +19,7 @@ from app.services.vector_store import get_collections
 
 # Groq exposes an OpenAI-compatible API, so the official openai SDK
 # works unchanged — we just point base_url at Groq and use a Groq key.
-client = OpenAI(api_key=settings.groq_api_key, base_url=settings.groq_base_url)
+client = OpenAI(api_key=settings.groq_api_key or "not-set", base_url=settings.groq_base_url)
 
 SYSTEM_PROMPT = """You are a senior software engineer performing a pull request review.
 
@@ -31,6 +32,8 @@ Rules:
 - Every issue must cite either a specific line in the diff, or a "reference" from
   the provided context (similar code elsewhere, a past comment, or a style rule).
   If you cannot point to a concrete reason, do not include the issue.
+- Each diff line starts with its line number in the new version of the file. Use
+  that number for "line". Removed lines have no number: cite the nearest numbered one.
 - Respond with ONLY valid JSON, no prose, no markdown fences, matching this schema:
 
 {
@@ -45,6 +48,62 @@ Rules:
     }
   ]
 }"""
+
+
+class ReviewError(Exception):
+    """The model's reply could not be read. Kept apart from "no issues", so a
+    failed review never looks like a clean PR."""
+
+
+_HUNK_HEADER = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
+_SEVERITIES = {"HIGH", "MEDIUM", "LOW"}
+
+
+def number_diff_lines(patch: str) -> tuple[str, set[int]]:
+    """Puts the new-file line number in front of each diff line.
+
+    A raw patch only says where each hunk starts, which left the model
+    counting lines in its head to fill in "line". Also returns the numbers
+    that appear, because GitHub rejects comments on any other line."""
+    numbered, commentable, line = [], set(), None
+    for row in patch.splitlines():
+        header = _HUNK_HEADER.match(row)
+        if header:
+            line = int(header[1])
+            numbered.append(row)
+        elif line is None or row.startswith(("-", "\\")):
+            numbered.append(f"{'':>6} {row}")
+        else:
+            numbered.append(f"{line:>6} {row}")
+            commentable.add(line)
+            line += 1
+    return "\n".join(numbered), commentable
+
+
+def clean_issues(raw_issues, file_path: str, commentable: set[int]) -> list[dict]:
+    """Model output is untrusted input: keep only what the API schema and
+    GitHub will accept. A line outside the diff becomes None, so the issue is
+    still shown on the dashboard but not posted to the wrong place."""
+    if not isinstance(raw_issues, list):
+        raise ReviewError(f"expected a list of issues, got {type(raw_issues).__name__}")
+    cleaned = []
+    for raw in raw_issues:
+        if not isinstance(raw, dict) or not raw.get("issue"):
+            continue
+        try:
+            line = int(raw.get("line"))
+        except (TypeError, ValueError):
+            line = None
+        severity = str(raw.get("severity", "")).upper()
+        cleaned.append({
+            "file": file_path,  # each call reviews one file, so don't let the model rename it
+            "line": line if line in commentable else None,
+            "severity": severity if severity in _SEVERITIES else "LOW",
+            "issue": str(raw["issue"]),
+            "suggestion": str(raw.get("suggestion") or ""),
+            "reference": str(raw["reference"]) if raw.get("reference") else None,
+        })
+    return cleaned
 
 
 @dataclass
@@ -101,11 +160,12 @@ def _format_context(retrieved: RetrievedContext) -> str:
 
 def generate_review(file_path: str, diff_text: str, retrieved: RetrievedContext) -> list[dict]:
     context_block = _format_context(retrieved)
+    numbered_diff, commentable = number_diff_lines(diff_text)
 
     user_prompt = f"""FILE: {file_path}
 
 CHANGED CODE (diff):
-{diff_text}
+{numbered_diff}
 
 REPOSITORY CONTEXT:
 {context_block}
@@ -124,19 +184,7 @@ Review the changed code above using the repository context. Respond with JSON on
 
     try:
         parsed = json.loads(response.choices[0].message.content)
-        return parsed.get("issues", [])
-    except (json.JSONDecodeError, KeyError):
-        return []
-
-
-def review_pull_request(repo_full_name: str, changed_files: list) -> list[dict]:
-    """Orchestrates retrieve + generate across every changed file in a PR.
-    changed_files: list of objects with .filename and .patch (see github_service.ChangedFile)."""
-    all_issues = []
-    for f in changed_files:
-        if not f.patch:
-            continue
-        retrieved = retrieve_context(repo_full_name, f.patch)
-        issues = generate_review(f.filename, f.patch, retrieved)
-        all_issues.extend(issues)
-    return all_issues
+        raw_issues = parsed["issues"]
+    except (json.JSONDecodeError, KeyError, TypeError) as e:
+        raise ReviewError(f"unreadable model reply for {file_path}: {e!r}") from e
+    return clean_issues(raw_issues, file_path, commentable)

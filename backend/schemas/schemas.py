@@ -46,6 +46,7 @@ class AnalyzePRResponse(BaseModel):
     files_changed: int
     issues_found: int
     issues: list[ReviewIssueOut]
+    failed_files: list[str] = []  # not reviewed: the model's reply was unreadable
 
 
 class ReviewCommentOut(BaseModel):

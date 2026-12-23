@@ -7,8 +7,11 @@ from app.core.models import Repository, PullRequest, ReviewComment
 from app.core.config import settings
 from app.core.logger import get_logger
 from app.services.github_service import clone_repo, get_pr_changed_files, get_pr_metadata
-from app.services.vector_store import index_repository, semantic_search
-from app.services.rag_engine import retrieve_context, generate_review
+from app.services.github_service import fetch_past_review_comments
+from app.services.vector_store import (
+    index_repository, index_review_history, index_style_guide_files, semantic_search,
+)
+from app.services.rag_engine import ReviewError, retrieve_context, generate_review
 from schemas.schemas import (
     IndexRepoRequest, AnalyzePRRequest, SemanticSearchRequest,
     RepositoryOut, AnalyzePRResponse, ReviewCommentOut, PullRequestOut,
@@ -40,6 +43,11 @@ def index_repo(req: IndexRepoRequest, db: Session = Depends(get_db)):
 
     local_path = clone_repo(req.full_name)
     chunk_count = index_repository(req.full_name, local_path)
+    index_style_guide_files(req.full_name, local_path)
+    try:
+        index_review_history(req.full_name, fetch_past_review_comments(req.full_name))
+    except Exception as e:  # needs a token and API quota; code retrieval works without it
+        logger.warning(f"Skipped past review comments for {req.full_name}: {e}")
 
     from datetime import datetime
     repo.is_indexed = True
@@ -91,11 +99,17 @@ def analyze_pr(req: AnalyzePRRequest, db: Session = Depends(get_db), _=Depends(_
     db.refresh(pr)
 
     all_issues = []
+    failed_files = []
     for f in changed_files:
         if not f.patch:
             continue
         retrieved = retrieve_context(req.full_name, f.patch)
-        issues = generate_review(f.filename, f.patch, retrieved)
+        try:
+            issues = generate_review(f.filename, f.patch, retrieved)
+        except ReviewError as e:
+            logger.error(str(e))
+            failed_files.append(f.filename)
+            continue
 
         for issue in issues:
             comment = ReviewComment(
@@ -110,7 +124,7 @@ def analyze_pr(req: AnalyzePRRequest, db: Session = Depends(get_db), _=Depends(_
             db.add(comment)
             all_issues.append(issue)
 
-    pr.status = "reviewed"
+    pr.status = "failed" if failed_files else "reviewed"
     db.commit()
 
     logger.info(f"Reviewed {req.full_name}#{req.pr_number}: {len(all_issues)} issues")
@@ -119,6 +133,7 @@ def analyze_pr(req: AnalyzePRRequest, db: Session = Depends(get_db), _=Depends(_
         files_changed=len(changed_files),
         issues_found=len(all_issues),
         issues=all_issues,
+        failed_files=failed_files,
     )
 
 
